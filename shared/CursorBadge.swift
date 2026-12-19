@@ -16,8 +16,6 @@ final class CursorBadge {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
-        // Ask screen sharing and recordings to leave the badge out. Not every capture tool honours this.
-        panel.sharingType = .none
 
         box.wantsLayer = true
         box.layer?.cornerRadius = height / 2
@@ -26,11 +24,13 @@ final class CursorBadge {
         box.addSubview(label)
         panel.contentView = box
 
-        Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in self?.follow() }
+        // Mouse-move events don't need Accessibility permission. Key events would.
+        NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged, .rightMouseDragged]) { [weak self] _ in
+            self?.follow()
+        }
     }
 
     func show(_ text: String, color: NSColor, pulse: Bool) {
-        self.pulse = pulse
         box.layer?.backgroundColor = color.cgColor
         if label.stringValue != text {
             label.stringValue = text
@@ -40,7 +40,24 @@ final class CursorBadge {
             box.frame = NSRect(origin: .zero, size: size)
             label.frame.origin = NSPoint(x: 12, y: (height - label.frame.height) / 2)
         }
-        panel.orderFrontRegardless()
+        if pulse != self.pulse {
+            self.pulse = pulse
+            if pulse {
+                let fade = CABasicAnimation(keyPath: "opacity")
+                fade.fromValue = 1
+                fade.toValue = 0.4
+                fade.duration = 0.5
+                fade.autoreverses = true
+                fade.repeatCount = .infinity
+                box.layer?.add(fade, forKey: "pulse")
+            } else {
+                box.layer?.removeAnimation(forKey: "pulse")
+            }
+        }
+        if !panel.isVisible {
+            panel.orderFrontRegardless()
+            follow()
+        }
     }
 
     func hide() {
@@ -59,6 +76,5 @@ final class CursorBadge {
             origin.y = min(max(origin.y, f.minY), f.maxY - size.height)
         }
         panel.setFrameOrigin(origin)
-        panel.alphaValue = pulse ? 0.6 + 0.4 * abs(sin(Date().timeIntervalSince1970 * 3)) : 1
     }
 }

@@ -1,13 +1,21 @@
 # mac-utils
 
-Small macOS utilities. Each tool is one Swift file plus a shared cursor badge. No dependencies and no network code.
+Small macOS utilities. Each tool is one Swift file plus a shared cursor badge. They have no dependencies and make no network calls of their own.
 
 | Tool | What it does |
 | --- | --- |
 | [battery-badge](battery-badge/) | Shows a low-battery badge next to the cursor and speaks a warning at critical levels. |
-| [meeting-nudge](meeting-nudge/) | Shows a countdown badge next to the cursor before each meeting. A hotkey joins it. |
+| [meeting-nudge](meeting-nudge/) | Shows a countdown badge next to the cursor before each meeting, then opens the meeting link. |
 
-The badges draw over full-screen apps in their own Spaces. Focus modes can't hide them. Clicks pass through them.
+## The cursor badge
+
+Both tools use the same badge (`shared/CursorBadge.swift`).
+
+- It follows the mouse smoothly. It moves on mouse events, so it uses no CPU while the mouse is still.
+- It shows over full-screen apps in their own Spaces, without switching Spaces.
+- Focus modes can't hide it, because it is a window and not a notification.
+- It never takes focus, and clicks pass through it.
+- It stays inside the screen the cursor is on, so it doesn't go off the edge.
 
 ## Install
 
@@ -32,5 +40,5 @@ You need the Xcode command line tools (`xcode-select --install`).
 2. Delete the files:
 
    ```sh
-   rm ~/Library/LaunchAgents/io.github.flamefractal.<tool>.plist ~/.local/bin/<tool>
+   rm ~/Library/LaunchAgents/io.github.flamefractal.<tool>.plist ~/.local/bin/<tool> ~/Library/Logs/io.github.flamefractal.<tool>.log
    ```

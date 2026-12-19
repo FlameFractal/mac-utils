@@ -1,8 +1,6 @@
 import AppKit
 import IOKit.ps
 
-// Show a badge next to the cursor when the battery is low.
-// At the critical level the badge pulses and a spoken warning repeats.
 let warnLevel = 5
 let criticalLevel = 2
 let speakEvery: TimeInterval = 60
