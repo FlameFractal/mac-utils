@@ -1,13 +1,17 @@
 #!/bin/sh
-# Build battery-badge and start it at login with launchd.
+# Build one tool and start it at login with launchd. Usage: ./install.sh battery-badge
 set -eu
 
-label=io.github.flamefractal.battery-badge
-bin="$HOME/.local/bin/battery-badge"
+tool=${1:?usage: ./install.sh <tool>}
+repo=$(cd "$(dirname "$0")" && pwd)
+label="io.github.flamefractal.$tool"
+bin="$HOME/.local/bin/$tool"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 
 mkdir -p "$HOME/.local/bin" "$HOME/Library/LaunchAgents"
-swiftc -O "$(dirname "$0")/main.swift" -o "$bin"
+# The embedded Info.plist names the binary for macOS privacy prompts.
+swiftc -O "$repo/$tool/main.swift" "$repo"/shared/*.swift -o "$bin" \
+  -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$repo/$tool/Info.plist"
 
 cat > "$plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -30,4 +34,4 @@ EOF
 
 launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist"
-echo "battery-badge is running and starts at login."
+echo "$tool is running and starts at login."
